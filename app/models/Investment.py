@@ -35,5 +35,13 @@ class Investment(db.Model):
             ticker: str | None = None,
         ) -> None: ...
 
+    def __to_dict__(self):
+        return {
+            'id': self.id,
+            'ticker': self.ticker,
+            'quantity': self.quantity,
+            'portfolio_id': self.portfolio_id,
+        }
+
     def __str__(self):
         return f'<Investment: id={self.id}; portfolio id={self.portfolio_id}; quantity={self.quantity}; portfolio={self.portfolio}>'

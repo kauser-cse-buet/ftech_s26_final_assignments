@@ -1,5 +1,6 @@
 const COGNITO_DOMAIN = import.meta.env.VITE_COGNITO_DOMAIN
 const CLIENT_ID = import.meta.env.VITE_COGNITO_CLIENT_ID
+const CLIENT_SECRET = import.meta.env.VITE_COGNITO_CLIENT_SECRET
 const REDIRECT_URI = import.meta.env.VITE_COGNITO_REDIRECT_URI
 const LOGOUT_URI = import.meta.env.VITE_COGNITO_LOGOUT_URI
 const SCOPE = 'email openid profile'
@@ -83,13 +84,15 @@ export async function exchangeCodeForTokens(code) {
   const verifier = sessionStorage.getItem('pkce_verifier')
   if (!verifier) throw new Error('Missing PKCE verifier — cannot exchange code')
 
-  const body = new URLSearchParams({
+  const bodyParams = {
     grant_type: 'authorization_code',
     client_id: CLIENT_ID,
     redirect_uri: REDIRECT_URI,
     code,
     code_verifier: verifier,
-  })
+  }
+  if (CLIENT_SECRET) bodyParams.client_secret = CLIENT_SECRET
+  const body = new URLSearchParams(bodyParams)
 
   const response = await fetch(`${COGNITO_DOMAIN}/oauth2/token`, {
     method: 'POST',
@@ -113,7 +116,10 @@ export async function exchangeCodeForTokens(code) {
 export function decodeToken(token) {
   try {
     const payload = token.split('.')[1]
-    return JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')))
+    // Add base64 padding that browsers require
+    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/')
+    const padded = base64.padEnd(base64.length + (4 - base64.length % 4) % 4, '=')
+    return JSON.parse(atob(padded))
   } catch {
     return null
   }

@@ -53,4 +53,5 @@ class Portfolio(db.Model):
             'description': self.description,
             'owner': self.owner,
             'investments_count': len(self.investments),
+            'investments': [inv.__to_dict__() for inv in self.investments],
         }

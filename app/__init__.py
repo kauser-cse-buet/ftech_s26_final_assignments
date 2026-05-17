@@ -102,7 +102,12 @@ def create_app(config):
 
         # register extensions
         db.init_app(app)
-        CORS(app, origins=['http://localhost:5173'])
+        CORS(
+            app,
+            origins=['http://localhost:5173'],
+            allow_headers=['Content-Type', 'Authorization', 'Accept'],
+            methods=['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+        )
 
         # register blueprints
         app.register_blueprint(user_bp, url_prefix='/users')

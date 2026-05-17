@@ -21,25 +21,25 @@ export default function PortfoliosPage() {
     setError(null)
 
     const run = async () => {
-      // Auto-register on first login — no-op on subsequent loads
-      try {
-        await getUser(user.username)
-      } catch (err) {
-        if (err.response?.status === 404) {
-          await createUser({
-            username: user.username,
-            firstname: user.email?.split('@')[0] || user.username,
-            lastname: user.username,
-            balance: 10000,
-          }).catch(() => {})  // ignore if a concurrent request already created it
-        }
+      // Ensure user exists in backend (auto-register on first login)
+      const userRes = await getUser(user.username).catch((err) => err.response)
+      if (userRes?.status === 404) {
+        await createUser({
+          username: user.username,
+          firstname: user.email?.split('@')[0] || user.username,
+          lastname: user.username,
+          balance: 10000,
+        }).catch(() => {})
       }
       const res = await getPortfoliosByUser(user.username)
       setPortfolios(res.data)
     }
 
     run()
-      .catch((err) => setError(err.response?.data?.error_msg || 'Failed to load portfolios'))
+      .catch((err) => {
+        const msg = err.response?.data?.error_msg || err.message || 'Failed to load portfolios'
+        setError(msg)
+      })
       .finally(() => setLoading(false))
   }
 

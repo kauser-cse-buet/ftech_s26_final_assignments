@@ -48,7 +48,8 @@ def validate_token(token: str) -> dict:
         if not key:
             raise AuthError('No valid key found in JWKS')
 
-        claims = jwt.decode(token, key, algorithms=['RS256'], audience=client_id, issuer=issuer)
+        claims = jwt.decode(token, key, algorithms=['RS256'], audience=client_id, issuer=issuer,
+                            options={'verify_at_hash': False})
         return claims
     except ExpiredSignatureError:
         raise AuthError('Token has expired')
