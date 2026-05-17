@@ -7,11 +7,13 @@ from zoneinfo import ZoneInfo
 
 from flask import Flask, g, jsonify, request
 from flask_caching import Cache
+from flask_cors import CORS
 from pydantic import ValidationError
+from werkzeug.exceptions import BadRequest
 
 from app.db import db
 from app.log.RequestIdFilter import RequestIdFilter
-from app.routes import portfolio_bp, security_bp, user_bp
+from app.routes import portfolio_bp, security_bp, trade_bp, user_bp
 from app.routes.domain import ErrorResponse
 
 # Initialize Flask-Caching
@@ -83,6 +85,15 @@ def create_app(config):
             )
             return jsonify(error.model_dump()), 400
 
+        @app.errorhandler(BadRequest)
+        def bad_request_handler(e):
+            app.logger.warning(f'Bad request: {str(e)}')
+            error = ErrorResponse(
+                error_msg=f'Invalid request: {str(e)}',
+                request_id=g.get('request_id', 'N/A'),
+            )
+            return jsonify(error.model_dump()), 400
+
         @app.teardown_appcontext
         def tear_down(exception=None):
             if exception:
@@ -91,11 +102,18 @@ def create_app(config):
 
         # register extensions
         db.init_app(app)
+        CORS(
+            app,
+            origins=['http://localhost:5173'],
+            allow_headers=['Content-Type', 'Authorization', 'Accept'],
+            methods=['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+        )
 
         # register blueprints
         app.register_blueprint(user_bp, url_prefix='/users')
         app.register_blueprint(portfolio_bp, url_prefix='/portfolios')
         app.register_blueprint(security_bp, url_prefix='/securities')
+        app.register_blueprint(trade_bp, url_prefix='/trades')
 
         return app
     except Exception as e:
