@@ -5,6 +5,7 @@ import app.service.portfolio_service as portfolio_service
 import app.service.trade_service as trade_service
 import app.service.transaction_service as transaction_service
 import app.service.user_service as user_service
+from app.auth import require_auth
 from app.db import db
 from app.routes.domain import ErrorResponse
 
@@ -12,6 +13,7 @@ portfolio_bp = Blueprint('portfolio', __name__)
 
 
 @portfolio_bp.route('/', methods=['GET'])
+@require_auth
 def get_all_portfolios():
     current_app.logger.info('Retrieving all portfolios')
     try:
@@ -24,6 +26,7 @@ def get_all_portfolios():
 
 
 @portfolio_bp.route('/<int:portfolio_id>', methods=['GET'])
+@require_auth
 def get_portfolio(portfolio_id):
     current_app.logger.info(f'Retrieving portfolio: {portfolio_id}')
     try:
@@ -43,6 +46,7 @@ def get_portfolio(portfolio_id):
 
 
 @portfolio_bp.route('/user/<username>', methods=['GET'])
+@require_auth
 def get_portfolios_by_user(username):
     current_app.logger.info(f'Retrieving portfolios for user: {username}')
     try:
@@ -63,6 +67,7 @@ def get_portfolios_by_user(username):
 
 
 @portfolio_bp.route('/', methods=['POST'])
+@require_auth
 def create_portfolio():
     create_portfolio_request = request_schema.CreatePortfolioRequest(**(request.get_json(silent=True) or {}))
     current_app.logger.info(
@@ -97,6 +102,7 @@ def create_portfolio():
 
 
 @portfolio_bp.route('/<int:portfolio_id>', methods=['DELETE'])
+@require_auth
 def delete_portfolio(portfolio_id):
     current_app.logger.info(f'Deleting portfolio: {portfolio_id}')
     try:
@@ -110,6 +116,7 @@ def delete_portfolio(portfolio_id):
 
 
 @portfolio_bp.route('/<int:portfolio_id>/liquidate/', methods=['POST'])
+@require_auth
 def liquidate_investment(portfolio_id):
     liquidate_request = request_schema.LiquidateInvestmentRequest(**(request.get_json(silent=True) or {}))
     current_app.logger.info(
@@ -137,6 +144,7 @@ def liquidate_investment(portfolio_id):
 
 
 @portfolio_bp.route('/purchase', methods=['POST'])
+@require_auth
 def execute_purchase_order():
     purchase_request = request_schema.ExecutePurchaseOrderRequest(**(request.get_json(silent=True) or {}))
     current_app.logger.info(
@@ -164,6 +172,7 @@ def execute_purchase_order():
 
 
 @portfolio_bp.route('/<int:portfolio_id>/transactions', methods=['GET'])
+@require_auth
 def get_portfolio_transactions(portfolio_id):
     current_app.logger.info(f'Retrieving transactions for portfolio: {portfolio_id}')
     try:

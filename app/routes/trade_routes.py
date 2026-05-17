@@ -2,12 +2,14 @@ from flask import Blueprint, current_app, jsonify, request
 
 import app.routes.domain.request_schema as request_schema
 import app.service.trade_service as trade_service
+from app.auth import require_auth
 from app.db import db
 
 trade_bp = Blueprint('trade', __name__)
 
 
 @trade_bp.route('/buy', methods=['POST'])
+@require_auth
 def buy():
     buy_request = request_schema.BuyOrderRequest(**(request.get_json(silent=True) or {}))
     current_app.logger.info(
@@ -30,6 +32,7 @@ def buy():
 
 
 @trade_bp.route('/sell', methods=['POST'])
+@require_auth
 def sell():
     sell_request = request_schema.SellOrderRequest(**(request.get_json(silent=True) or {}))
     current_app.logger.info(
