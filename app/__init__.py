@@ -12,7 +12,7 @@ from werkzeug.exceptions import BadRequest
 
 from app.db import db
 from app.log.RequestIdFilter import RequestIdFilter
-from app.routes import portfolio_bp, security_bp, user_bp
+from app.routes import portfolio_bp, security_bp, trade_bp, user_bp
 from app.routes.domain import ErrorResponse
 
 # Initialize Flask-Caching
@@ -106,6 +106,7 @@ def create_app(config):
         app.register_blueprint(user_bp, url_prefix='/users')
         app.register_blueprint(portfolio_bp, url_prefix='/portfolios')
         app.register_blueprint(security_bp, url_prefix='/securities')
+        app.register_blueprint(trade_bp, url_prefix='/trades')
 
         return app
     except Exception as e:

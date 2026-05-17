@@ -28,3 +28,15 @@ class ExecutePurchaseOrderRequest(BaseModel):
     portfolio_id: int = Field(gt=0, description='ID of the portfolio to purchase securities for')
     ticker: str = Field(min_length=1, max_length=10, description='Security ticker symbol')
     quantity: int = Field(gt=0, description='Number of shares to purchase')
+
+
+class BuyOrderRequest(BaseModel):
+    portfolio_id: int = Field(gt=0, description='ID of the portfolio to buy into')
+    ticker: str = Field(min_length=1, max_length=10, description='Security ticker symbol')
+    quantity: int = Field(gt=0, description='Number of shares to buy')
+
+
+class SellOrderRequest(BaseModel):
+    portfolio_id: int = Field(gt=0, description='ID of the portfolio to sell from')
+    ticker: str = Field(min_length=1, max_length=10, description='Security ticker symbol')
+    quantity: int = Field(gt=0, description='Number of shares to sell')

@@ -2,6 +2,7 @@ from flask import Blueprint, current_app, g, jsonify, request
 
 import app.routes.domain.request_schema as request_schema
 import app.service.portfolio_service as portfolio_service
+import app.service.trade_service as trade_service
 import app.service.transaction_service as transaction_service
 import app.service.user_service as user_service
 from app.db import db
@@ -116,7 +117,7 @@ def liquidate_investment(portfolio_id):
         f'{liquidate_request.quantity} shares of {liquidate_request.ticker}'
     )
     try:
-        portfolio_service.liquidate_investment(
+        trade_service.execute_sell_order(
             portfolio_id=portfolio_id,
             ticker=liquidate_request.ticker,
             quantity=liquidate_request.quantity,
@@ -143,7 +144,7 @@ def execute_purchase_order():
         f'for portfolio {purchase_request.portfolio_id}'
     )
     try:
-        portfolio_service.execute_purchase_order(
+        trade_service.execute_buy_order(
             portfolio_id=purchase_request.portfolio_id,
             ticker=purchase_request.ticker,
             quantity=purchase_request.quantity,

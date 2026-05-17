@@ -3,6 +3,7 @@ import datetime
 import pytest
 
 import app.service.portfolio_service as portfolio_service
+import app.service.trade_service as trade_service
 import app.service.transaction_service as transaction_service
 import app.service.user_service as user_service
 from app.models import Portfolio, Transaction, User
@@ -253,7 +254,7 @@ def test_liquidate_investment_success(client, monkeypatch):
     def mock_liquidate(**_):
         call_count['count'] += 1
 
-    monkeypatch.setattr(portfolio_service, 'liquidate_investment', mock_liquidate)
+    monkeypatch.setattr(trade_service, 'execute_sell_order', mock_liquidate)
 
     liquidate_data = {'ticker': 'AAPL', 'quantity': 10}
     response = client.post('/portfolios/1/liquidate/', json=liquidate_data)
@@ -267,7 +268,7 @@ def test_liquidate_investment_portfolio_not_found(client, monkeypatch):
     def mock_liquidate(**_):
         raise Exception('Portfolio not found')
 
-    monkeypatch.setattr(portfolio_service, 'liquidate_investment', mock_liquidate)
+    monkeypatch.setattr(trade_service, 'execute_sell_order', mock_liquidate)
 
     liquidate_data = {'ticker': 'AAPL', 'quantity': 10}
     response = client.post('/portfolios/999/liquidate/', json=liquidate_data)
@@ -281,7 +282,7 @@ def test_liquidate_investment_ticker_not_found(client, monkeypatch):
     def mock_liquidate(**_):
         raise Exception('Investment with ticker XXXX not found')
 
-    monkeypatch.setattr(portfolio_service, 'liquidate_investment', mock_liquidate)
+    monkeypatch.setattr(trade_service, 'execute_sell_order', mock_liquidate)
 
     liquidate_data = {'ticker': 'XXXX', 'quantity': 10}
     response = client.post('/portfolios/1/liquidate/', json=liquidate_data)
@@ -295,7 +296,7 @@ def test_liquidate_investment_insufficient_quantity(client, monkeypatch):
     def mock_liquidate(**_):
         raise Exception('Insufficient quantity available')
 
-    monkeypatch.setattr(portfolio_service, 'liquidate_investment', mock_liquidate)
+    monkeypatch.setattr(trade_service, 'execute_sell_order', mock_liquidate)
 
     liquidate_data = {'ticker': 'AAPL', 'quantity': 1000}
     response = client.post('/portfolios/1/liquidate/', json=liquidate_data)
@@ -311,7 +312,7 @@ def test_execute_purchase_order_success(client, monkeypatch):
     def mock_purchase(**kwargs):
         call_count['count'] += 1
 
-    monkeypatch.setattr(portfolio_service, 'execute_purchase_order', mock_purchase)
+    monkeypatch.setattr(trade_service, 'execute_buy_order', mock_purchase)
 
     purchase_data = {'portfolio_id': 1, 'ticker': 'AAPL', 'quantity': 10}
     response = client.post('/portfolios/purchase', json=purchase_data)
@@ -325,7 +326,7 @@ def test_execute_purchase_order_portfolio_not_found(client, monkeypatch):
     def mock_purchase(**_):
         raise Exception('Portfolio not found')
 
-    monkeypatch.setattr(portfolio_service, 'execute_purchase_order', mock_purchase)
+    monkeypatch.setattr(trade_service, 'execute_buy_order', mock_purchase)
 
     purchase_data = {'portfolio_id': 999, 'ticker': 'AAPL', 'quantity': 10}
     response = client.post('/portfolios/purchase', json=purchase_data)
@@ -339,7 +340,7 @@ def test_execute_purchase_order_security_not_found(client, monkeypatch):
     def mock_purchase(**_):
         raise Exception('Security not found')
 
-    monkeypatch.setattr(portfolio_service, 'execute_purchase_order', mock_purchase)
+    monkeypatch.setattr(trade_service, 'execute_buy_order', mock_purchase)
 
     purchase_data = {'portfolio_id': 1, 'ticker': 'INVALID', 'quantity': 10}
     response = client.post('/portfolios/purchase', json=purchase_data)
@@ -351,9 +352,9 @@ def test_execute_purchase_order_security_not_found(client, monkeypatch):
 
 def test_execute_purchase_order_insufficient_funds(client, monkeypatch):
     def mock_purchase(**_):
-        raise portfolio_service.InsufficientFundsError('Insufficient funds')
+        raise trade_service.InsufficientFundsError('Insufficient funds')
 
-    monkeypatch.setattr(portfolio_service, 'execute_purchase_order', mock_purchase)
+    monkeypatch.setattr(trade_service, 'execute_buy_order', mock_purchase)
 
     purchase_data = {'portfolio_id': 1, 'ticker': 'AAPL', 'quantity': 1000}
     response = client.post('/portfolios/purchase', json=purchase_data)
@@ -367,10 +368,10 @@ def test_execute_purchase_order_service_error(client, monkeypatch):
     def mock_purchase(**_):
         raise Exception('Database error')
 
-    monkeypatch.setattr(portfolio_service, 'execute_purchase_order', mock_purchase)
+    monkeypatch.setattr(trade_service, 'execute_buy_order', mock_purchase)
 
     purchase_data = {'portfolio_id': 1, 'ticker': 'AAPL', 'quantity': 10}
-    response = client.post('/securities/purchase', json=purchase_data)
+    response = client.post('/portfolios/purchase', json=purchase_data)
     assert response.status_code == 500
     data = response.get_json()
     assert 'error_msg' in data
