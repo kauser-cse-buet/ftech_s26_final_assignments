@@ -10,3 +10,6 @@ app.*
 local/
 .ruff*
 asn1/
+assignment4.md
+assignment5.md
+frontend/.env.local
