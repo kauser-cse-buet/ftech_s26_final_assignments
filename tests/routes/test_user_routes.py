@@ -239,6 +239,22 @@ def test_update_balance_negative_balance(client):
     assert 'error_msg' in data
 
 
+def test_create_user_no_body(client):
+    response = client.post('/users/', content_type='application/json')
+    assert response.status_code == 400
+    data = response.get_json()
+    assert 'error_msg' in data
+    assert 'request_id' in data
+
+
+def test_update_balance_no_body(client):
+    response = client.put('/users/update-balance', content_type='application/json')
+    assert response.status_code == 400
+    data = response.get_json()
+    assert 'error_msg' in data
+    assert 'request_id' in data
+
+
 # =============================================================================
 # INTEGRATION TESTS - Full route functionality with DB
 # =============================================================================

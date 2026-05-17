@@ -601,6 +601,30 @@ def test_purchase_invalid_field_types(client):
     assert 'error_msg' in data
 
 
+def test_create_portfolio_no_body(client):
+    response = client.post('/portfolios/', content_type='application/json')
+    assert response.status_code == 400
+    data = response.get_json()
+    assert 'error_msg' in data
+    assert 'request_id' in data
+
+
+def test_liquidate_investment_no_body(client):
+    response = client.post('/portfolios/1/liquidate/', content_type='application/json')
+    assert response.status_code == 400
+    data = response.get_json()
+    assert 'error_msg' in data
+    assert 'request_id' in data
+
+
+def test_purchase_no_body(client):
+    response = client.post('/portfolios/purchase', content_type='application/json')
+    assert response.status_code == 400
+    data = response.get_json()
+    assert 'error_msg' in data
+    assert 'request_id' in data
+
+
 # =============================================================================
 # INTEGRATION TESTS - Full route functionality with DB
 # =============================================================================

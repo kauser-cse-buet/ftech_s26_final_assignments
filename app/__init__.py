@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 from flask import Flask, g, jsonify, request
 from flask_caching import Cache
 from pydantic import ValidationError
+from werkzeug.exceptions import BadRequest
 
 from app.db import db
 from app.log.RequestIdFilter import RequestIdFilter
@@ -79,6 +80,15 @@ def create_app(config):
             app.logger.warning(f'Pydantic validation error: {str(e)}')
             error = ErrorResponse(
                 error_msg=f'Invalid request data: {str(e)}',
+                request_id=g.get('request_id', 'N/A'),
+            )
+            return jsonify(error.model_dump()), 400
+
+        @app.errorhandler(BadRequest)
+        def bad_request_handler(e):
+            app.logger.warning(f'Bad request: {str(e)}')
+            error = ErrorResponse(
+                error_msg=f'Invalid request: {str(e)}',
                 request_id=g.get('request_id', 'N/A'),
             )
             return jsonify(error.model_dump()), 400

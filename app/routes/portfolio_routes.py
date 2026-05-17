@@ -63,7 +63,7 @@ def get_portfolios_by_user(username):
 
 @portfolio_bp.route('/', methods=['POST'])
 def create_portfolio():
-    create_portfolio_request = request_schema.CreatePortfolioRequest(**request.get_json())
+    create_portfolio_request = request_schema.CreatePortfolioRequest(**(request.get_json(silent=True) or {}))
     current_app.logger.info(
         f'Creating portfolio: {create_portfolio_request.name} for user: {create_portfolio_request.username}'
     )
@@ -110,7 +110,7 @@ def delete_portfolio(portfolio_id):
 
 @portfolio_bp.route('/<int:portfolio_id>/liquidate/', methods=['POST'])
 def liquidate_investment(portfolio_id):
-    liquidate_request = request_schema.LiquidateInvestmentRequest(**request.get_json())
+    liquidate_request = request_schema.LiquidateInvestmentRequest(**(request.get_json(silent=True) or {}))
     current_app.logger.info(
         f'Liquidating investment in portfolio {portfolio_id}: '
         f'{liquidate_request.quantity} shares of {liquidate_request.ticker}'
@@ -137,7 +137,7 @@ def liquidate_investment(portfolio_id):
 
 @portfolio_bp.route('/purchase', methods=['POST'])
 def execute_purchase_order():
-    purchase_request = request_schema.ExecutePurchaseOrderRequest(**request.get_json())
+    purchase_request = request_schema.ExecutePurchaseOrderRequest(**(request.get_json(silent=True) or {}))
     current_app.logger.info(
         f'Executing purchase order: {purchase_request.quantity} shares of {purchase_request.ticker} '
         f'for portfolio {purchase_request.portfolio_id}'

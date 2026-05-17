@@ -42,7 +42,7 @@ def get_user(username):
 
 @user_bp.route('/', methods=['POST'])
 def create_user():
-    create_user_request = request_schema.CreateUserRequest(**request.get_json())
+    create_user_request = request_schema.CreateUserRequest(**(request.get_json(silent=True) or {}))
     current_app.logger.info(f'Creating user: {create_user_request.username}')
     try:
         user_service.create_user(**create_user_request.model_dump())
@@ -58,7 +58,7 @@ def create_user():
 
 @user_bp.route('/update-balance', methods=['PUT'])
 def update_balance():
-    update_balance_request = request_schema.UpdateUserBalanceRequest(**request.get_json())
+    update_balance_request = request_schema.UpdateUserBalanceRequest(**(request.get_json(silent=True) or {}))
     current_app.logger.info(
         f'Updating balance for user: {update_balance_request.username}, '
         f'new balance: {update_balance_request.new_balance}'
