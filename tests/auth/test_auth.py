@@ -170,3 +170,17 @@ def test_get_jwks_fetches_when_cache_empty(app, monkeypatch):
     auth_module._get_jwks()
 
     assert call_count['n'] == 1
+
+
+def test_get_jwks_network_failure_raises_auth_error(app, monkeypatch):
+    from app import cache
+
+    cache.delete('cognito_jwks')
+
+    def mock_requests_get(*_, **__):
+        raise ConnectionError('Network unreachable')
+
+    monkeypatch.setattr('app.auth.auth.requests.get', mock_requests_get)
+    with pytest.raises(AuthError) as exc:
+        auth_module._get_jwks()
+    assert 'Failed to fetch JWKS' in str(exc.value)

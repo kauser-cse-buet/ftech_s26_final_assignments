@@ -330,3 +330,117 @@ def test_outsider_cannot_view_transactions(raw_client, make_token, test_jwks, mo
         headers={'Authorization': f'Bearer {token}'},
     )
     assert response.status_code == 403
+
+
+# =============================================================================
+# Sell access (POST /trades/sell)
+# =============================================================================
+
+
+def test_owner_can_execute_sell(raw_client, make_token, test_jwks, monkeypatch, access_setup, mock_alpha_vantage, db_session):
+    from app.models import Investment
+    db_session.add(Investment(ticker='AAPL', quantity=5, portfolio_id=access_setup['portfolio_id']))
+    db_session.flush()
+    monkeypatch.setattr(auth_module, '_get_jwks', lambda: test_jwks)
+    token = make_token(username=access_setup['owner'])
+    response = raw_client.post(
+        '/trades/sell',
+        json={'portfolio_id': access_setup['portfolio_id'], 'ticker': 'AAPL', 'quantity': 1},
+        headers={'Authorization': f'Bearer {token}'},
+    )
+    assert response.status_code == 200
+
+
+def test_manager_can_execute_sell(raw_client, make_token, test_jwks, monkeypatch, access_setup, mock_alpha_vantage, db_session):
+    from app.models import Investment
+    db_session.add(Investment(ticker='AAPL', quantity=5, portfolio_id=access_setup['portfolio_id']))
+    db_session.flush()
+    monkeypatch.setattr(auth_module, '_get_jwks', lambda: test_jwks)
+    token = make_token(username=access_setup['manager'])
+    response = raw_client.post(
+        '/trades/sell',
+        json={'portfolio_id': access_setup['portfolio_id'], 'ticker': 'AAPL', 'quantity': 1},
+        headers={'Authorization': f'Bearer {token}'},
+    )
+    assert response.status_code == 200
+
+
+def test_viewer_cannot_execute_sell(raw_client, make_token, test_jwks, monkeypatch, access_setup):
+    monkeypatch.setattr(auth_module, '_get_jwks', lambda: test_jwks)
+    token = make_token(username=access_setup['viewer'])
+    response = raw_client.post(
+        '/trades/sell',
+        json={'portfolio_id': access_setup['portfolio_id'], 'ticker': 'AAPL', 'quantity': 1},
+        headers={'Authorization': f'Bearer {token}'},
+    )
+    assert response.status_code == 403
+
+
+# =============================================================================
+# Liquidate access (POST /portfolios/<id>/liquidate/)
+# =============================================================================
+
+
+def test_viewer_cannot_liquidate(raw_client, make_token, test_jwks, monkeypatch, access_setup):
+    monkeypatch.setattr(auth_module, '_get_jwks', lambda: test_jwks)
+    token = make_token(username=access_setup['viewer'])
+    response = raw_client.post(
+        f'/portfolios/{access_setup["portfolio_id"]}/liquidate/',
+        json={'ticker': 'AAPL', 'quantity': 1},
+        headers={'Authorization': f'Bearer {token}'},
+    )
+    assert response.status_code == 403
+
+
+def test_outsider_cannot_liquidate(raw_client, make_token, test_jwks, monkeypatch, access_setup):
+    monkeypatch.setattr(auth_module, '_get_jwks', lambda: test_jwks)
+    token = make_token(username=access_setup['outsider'])
+    response = raw_client.post(
+        f'/portfolios/{access_setup["portfolio_id"]}/liquidate/',
+        json={'ticker': 'AAPL', 'quantity': 1},
+        headers={'Authorization': f'Bearer {token}'},
+    )
+    assert response.status_code == 403
+
+
+# =============================================================================
+# Purchase order access (POST /portfolios/purchase)
+# =============================================================================
+
+
+def test_viewer_cannot_purchase(raw_client, make_token, test_jwks, monkeypatch, access_setup):
+    monkeypatch.setattr(auth_module, '_get_jwks', lambda: test_jwks)
+    token = make_token(username=access_setup['viewer'])
+    response = raw_client.post(
+        '/portfolios/purchase',
+        json={'portfolio_id': access_setup['portfolio_id'], 'ticker': 'AAPL', 'quantity': 1},
+        headers={'Authorization': f'Bearer {token}'},
+    )
+    assert response.status_code == 403
+
+
+def test_outsider_cannot_purchase(raw_client, make_token, test_jwks, monkeypatch, access_setup):
+    monkeypatch.setattr(auth_module, '_get_jwks', lambda: test_jwks)
+    token = make_token(username=access_setup['outsider'])
+    response = raw_client.post(
+        '/portfolios/purchase',
+        json={'portfolio_id': access_setup['portfolio_id'], 'ticker': 'AAPL', 'quantity': 1},
+        headers={'Authorization': f'Bearer {token}'},
+    )
+    assert response.status_code == 403
+
+
+# =============================================================================
+# grant_access error path
+# =============================================================================
+
+
+def test_grant_access_nonexistent_target_returns_500(raw_client, make_token, test_jwks, monkeypatch, access_setup):
+    monkeypatch.setattr(auth_module, '_get_jwks', lambda: test_jwks)
+    token = make_token(username=access_setup['owner'])
+    response = raw_client.post(
+        f'/portfolios/{access_setup["portfolio_id"]}/access',
+        json={'username': 'nobody_at_all', 'role': 'viewer'},
+        headers={'Authorization': f'Bearer {token}'},
+    )
+    assert response.status_code == 500
