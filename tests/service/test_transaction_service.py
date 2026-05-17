@@ -10,7 +10,7 @@ from app.service import transaction_service
 def setup(db_session):
     # create a test user
     test_user = User(
-        username='testuser',
+        username='txn_testuser',
         firstname='Test',
         lastname='User',
         balance=1000.00,
@@ -73,7 +73,7 @@ def test_get_transactions_by_user_exception(db_session, monkeypatch):
     monkeypatch.setattr(db_session, 'query', mock_query)
 
     with pytest.raises(Exception) as exc_info:
-        transaction_service.get_transactions_by_user('testuser')
+        transaction_service.get_transactions_by_user('txn_testuser')
     assert 'Database error' in str(exc_info.value)
 
 
