@@ -14,12 +14,18 @@ class Config:
     }
     ALPHA_VANTAGE_API_KEY = os.environ.get('ALPHA_VANTAGE_API_KEY')
     ALPHA_VANTAGE_BASE_URL = 'https://www.alphavantage.co'
+    COGNITO_REGION = os.environ.get('COGNITO_REGION', 'us-east-1')
+    COGNITO_USER_POOL_ID = os.environ.get('COGNITO_USER_POOL_ID', '')
+    COGNITO_CLIENT_ID = os.environ.get('COGNITO_CLIENT_ID', '')
 
 
 class TestConfig(Config):
     TESTING = True
     SQLALCHEMY_DATABASE_URI = 'sqlite+pysqlite:///:memory:'
     SQLALCHEMY_ECHO = False
+    COGNITO_REGION = 'us-east-1'
+    COGNITO_USER_POOL_ID = 'us-east-1_testpool'
+    COGNITO_CLIENT_ID = 'test-client-id'
 
 
 class DevelopmentConfig(Config):

@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class CreateUserRequest(BaseModel):
@@ -28,3 +28,27 @@ class ExecutePurchaseOrderRequest(BaseModel):
     portfolio_id: int = Field(gt=0, description='ID of the portfolio to purchase securities for')
     ticker: str = Field(min_length=1, max_length=10, description='Security ticker symbol')
     quantity: int = Field(gt=0, description='Number of shares to purchase')
+
+
+class BuyOrderRequest(BaseModel):
+    portfolio_id: int = Field(gt=0, description='ID of the portfolio to buy into')
+    ticker: str = Field(min_length=1, max_length=10, description='Security ticker symbol')
+    quantity: int = Field(gt=0, description='Number of shares to buy')
+
+
+class SellOrderRequest(BaseModel):
+    portfolio_id: int = Field(gt=0, description='ID of the portfolio to sell from')
+    ticker: str = Field(min_length=1, max_length=10, description='Security ticker symbol')
+    quantity: int = Field(gt=0, description='Number of shares to sell')
+
+
+class GrantAccessRequest(BaseModel):
+    username: str = Field(min_length=1, max_length=30, description='Username to grant access to')
+    role: str = Field(description='Access role: viewer or manager')
+
+    @field_validator('role')
+    @classmethod
+    def validate_role(cls, v: str) -> str:
+        if v not in ('viewer', 'manager'):
+            raise ValueError('role must be "viewer" or "manager"')
+        return v

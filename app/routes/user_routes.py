@@ -3,6 +3,7 @@ from flask import Blueprint, current_app, g, jsonify, request
 import app.routes.domain.request_schema as request_schema
 import app.service.transaction_service as transaction_service
 import app.service.user_service as user_service
+from app.auth import require_auth
 from app.db import db
 from app.routes.domain import ErrorResponse
 
@@ -10,6 +11,7 @@ user_bp = Blueprint('user', __name__)
 
 
 @user_bp.route('/', methods=['GET'])
+@require_auth
 def get_users():
     current_app.logger.info('Retrieving all users')
     try:
@@ -22,6 +24,7 @@ def get_users():
 
 
 @user_bp.route('/<username>', methods=['GET'])
+@require_auth
 def get_user(username):
     current_app.logger.info(f'Retrieving user: {username}')
     try:
@@ -41,8 +44,9 @@ def get_user(username):
 
 
 @user_bp.route('/', methods=['POST'])
+@require_auth
 def create_user():
-    create_user_request = request_schema.CreateUserRequest(**request.get_json())
+    create_user_request = request_schema.CreateUserRequest(**(request.get_json(silent=True) or {}))
     current_app.logger.info(f'Creating user: {create_user_request.username}')
     try:
         user_service.create_user(**create_user_request.model_dump())
@@ -57,8 +61,9 @@ def create_user():
 
 
 @user_bp.route('/update-balance', methods=['PUT'])
+@require_auth
 def update_balance():
-    update_balance_request = request_schema.UpdateUserBalanceRequest(**request.get_json())
+    update_balance_request = request_schema.UpdateUserBalanceRequest(**(request.get_json(silent=True) or {}))
     current_app.logger.info(
         f'Updating balance for user: {update_balance_request.username}, '
         f'new balance: {update_balance_request.new_balance}'
@@ -74,6 +79,7 @@ def update_balance():
 
 
 @user_bp.route('/<username>', methods=['DELETE'])
+@require_auth
 def delete_user(username):
     current_app.logger.info(f'Deleting user: {username}')
     try:
@@ -87,6 +93,7 @@ def delete_user(username):
 
 
 @user_bp.route('/<username>/transactions', methods=['GET'])
+@require_auth
 def get_user_transactions(username):
     current_app.logger.info(f'Retrieving transactions for user: {username}')
     try:

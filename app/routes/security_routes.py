@@ -2,12 +2,14 @@ from flask import Blueprint, current_app, g, jsonify
 
 import app.service.security_service as security_service
 import app.service.transaction_service as transaction_service
+from app.auth import require_auth
 from app.routes.domain import ErrorResponse
 
 security_bp = Blueprint('security', __name__)
 
 
 @security_bp.route('/<ticker>', methods=['GET'])
+@require_auth
 def get_security(ticker):
     current_app.logger.info(f'Retrieving security: {ticker}')
     try:
@@ -34,6 +36,7 @@ def get_security(ticker):
 
 
 @security_bp.route('/<ticker>/transactions', methods=['GET'])
+@require_auth
 def get_security_transactions(ticker):
     current_app.logger.info(f'Retrieving transactions for security: {ticker}')
     try:
