@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 
 from flask import Flask, g, jsonify, request
 from flask_caching import Cache
+from flask_cors import CORS
 from pydantic import ValidationError
 from werkzeug.exceptions import BadRequest
 
@@ -101,6 +102,7 @@ def create_app(config):
 
         # register extensions
         db.init_app(app)
+        CORS(app, origins=['http://localhost:5173'])
 
         # register blueprints
         app.register_blueprint(user_bp, url_prefix='/users')
