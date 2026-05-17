@@ -189,7 +189,7 @@ def test_create_portfolio_user_not_found(client, monkeypatch):
     new_portfolio = {
         'name': 'New Portfolio',
         'description': 'Portfolio description',
-        'username': 'nonexistent',
+        'username': 'testuser',
     }
     response = client.post('/portfolios/', json=new_portfolio)
     assert response.status_code == 404
@@ -636,7 +636,7 @@ def test_create_and_retrieve_portfolio_integration(client):
     new_portfolio = {
         'name': 'Integration Portfolio 1',
         'description': 'Testing end-to-end creation and retrieval',
-        'username': 'admin',
+        'username': 'testuser',
     }
     create_response = client.post('/portfolios/', json=new_portfolio)
     assert create_response.status_code == 201
@@ -647,7 +647,7 @@ def test_create_and_retrieve_portfolio_integration(client):
     data = get_response.get_json()
     assert data['name'] == 'Integration Portfolio 1'
     assert data['description'] == 'Testing end-to-end creation and retrieval'
-    assert data['owner'] == 'admin'
+    assert data['owner'] == 'testuser'
 
 
 def test_create_portfolio_and_get_by_user_integration(client):
@@ -655,12 +655,12 @@ def test_create_portfolio_and_get_by_user_integration(client):
     new_portfolio = {
         'name': 'Integration Portfolio 2',
         'description': 'Testing user portfolio list',
-        'username': 'admin',
+        'username': 'testuser',
     }
     create_response = client.post('/portfolios/', json=new_portfolio)
     assert create_response.status_code == 201
 
-    get_response = client.get('/portfolios/user/admin')
+    get_response = client.get('/portfolios/user/testuser')
     assert get_response.status_code == 200
     data = get_response.get_json()
     assert isinstance(data, list)
@@ -673,7 +673,7 @@ def test_delete_portfolio_and_verify_gone_integration(client):
     new_portfolio = {
         'name': 'Integration Portfolio 3',
         'description': 'Testing deletion',
-        'username': 'admin',
+        'username': 'testuser',
     }
     create_response = client.post('/portfolios/', json=new_portfolio)
     assert create_response.status_code == 201

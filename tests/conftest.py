@@ -54,10 +54,12 @@ def app() -> Generator[Flask, None, None]:
 @pytest.fixture(scope='function')
 def client(app, monkeypatch) -> _BaseFlaskClient:
     import app.auth.auth as auth_module
+    import app.service.access_service as access_service_module
     monkeypatch.setattr(auth_module, 'validate_token', lambda token: {
         'sub': 'testuser',
         'cognito:username': 'testuser',
     })
+    monkeypatch.setattr(access_service_module, 'is_authorized', lambda *args, **kwargs: True)
     original_class = app.test_client_class
     app.test_client_class = AuthBypassClient
     c = app.test_client()
@@ -196,7 +198,14 @@ def _populate_database():
             lastname='User',
             balance=1000.00,
         )
+        test_user = User(
+            username='testuser',
+            firstname='Test',
+            lastname='User',
+            balance=10000.00,
+        )
         db.session.add(admin_user)
+        db.session.add(test_user)
     except Exception:
         db.session.rollback()
     finally:
