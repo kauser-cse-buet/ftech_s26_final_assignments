@@ -25,7 +25,7 @@ VITE_COGNITO_DOMAIN=https://<your-cognito-domain>.auth.us-east-2.amazoncognito.c
 VITE_COGNITO_CLIENT_ID=<your-app-client-id>
 VITE_COGNITO_REDIRECT_URI=http://localhost:5173/callback
 VITE_COGNITO_LOGOUT_URI=http://localhost:5173
-VITE_API_BASE_URL=http://localhost:5000
+VITE_API_BASE_URL=/api
 ```
 
 ### 2. Configure Cognito App Client
