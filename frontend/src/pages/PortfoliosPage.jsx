@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { getPortfoliosByUser, createPortfolio, deletePortfolio } from '../services/api'
+import { getUser, createUser, getPortfoliosByUser, createPortfolio, deletePortfolio } from '../services/api'
 import NavBar from '../components/NavBar'
 
 export default function PortfoliosPage() {
@@ -19,8 +19,26 @@ export default function PortfoliosPage() {
     if (!user) return
     setLoading(true)
     setError(null)
-    getPortfoliosByUser(user.username)
-      .then((res) => setPortfolios(res.data))
+
+    const run = async () => {
+      // Auto-register on first login — no-op on subsequent loads
+      try {
+        await getUser(user.username)
+      } catch (err) {
+        if (err.response?.status === 404) {
+          await createUser({
+            username: user.username,
+            firstname: user.email?.split('@')[0] || user.username,
+            lastname: user.username,
+            balance: 10000,
+          }).catch(() => {})  // ignore if a concurrent request already created it
+        }
+      }
+      const res = await getPortfoliosByUser(user.username)
+      setPortfolios(res.data)
+    }
+
+    run()
       .catch((err) => setError(err.response?.data?.error_msg || 'Failed to load portfolios'))
       .finally(() => setLoading(false))
   }

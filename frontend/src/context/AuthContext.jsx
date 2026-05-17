@@ -4,7 +4,6 @@ import {
   isTokenExpired,
   decodeToken,
   clearTokens,
-  redirectToLogin,
   redirectToLogout,
 } from '../services/auth'
 

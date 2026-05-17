@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { exchangeCodeForTokens, decodeToken } from '../services/auth'
+import { exchangeCodeForTokens } from '../services/auth'
 import { useAuth } from '../context/AuthContext'
-import { getUser, createUser } from '../services/api'
 
 export default function CallbackPage() {
   const navigate = useNavigate()
@@ -29,26 +28,11 @@ export default function CallbackPage() {
     }
 
     exchangeCodeForTokens(code)
-      .then(async (tokens) => {
+      .then((tokens) => {
         handleTokenReceived(tokens.id_token)
-
-        // Auto-register the user in the backend on first login
-        const claims = decodeToken(tokens.id_token)
-        const username = claims['cognito:username'] || claims.sub
-        try {
-          await getUser(username)
-        } catch (err) {
-          if (err.response?.status === 404) {
-            await createUser({
-              username,
-              firstname: claims.given_name || username,
-              lastname: claims.family_name || username,
-              balance: 10000,
-            })
-          }
-        }
-
-        navigate('/', { replace: true })
+        // Full page reload so AuthProvider re-mounts and reads the token
+        // from localStorage, bypassing React state timing issues.
+        window.location.replace('/')
       })
       .catch((err) => {
         console.error('Token exchange failed:', err.message)
